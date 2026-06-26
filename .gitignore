@@ -1,0 +1,19 @@
+# 数据集图片
+helmet/train/
+helmet/valid/
+helmet/test/
+helmet_v2/train/
+helmet_v2/valid/
+helmet_v2/test/
+
+# 模型权重（体积大）
+helmet/runs/train1-2/weights/
+helmet_v2/runs/train1-2/weights/
+
+# val推理结果图（重复内容）
+helmet/runs/detect/
+helmet_v2/runs/detect/
+
+# Python缓存
+__pycache__/
+*.pyc

@@ -1,0 +1,38 @@
+PS D:\Users\13085\AppData\Local\Programs\Microsoft VS Code> & D:\ProgramData\miniconda3\python.exe g:/projects/label_stats.py
+==================================================
+V1数据集标注分布
+==================================================
+train集 (共7236个标注):
+  helmet_blue: 2874 (39.7%)
+  helmet_white: 2016 (27.9%)
+  helmet_yellow: 0 (0.0%)
+  no_hard_hat: 2346 (32.4%)
+valid集 (共1570个标注):
+  helmet_blue: 156 (9.9%)
+  helmet_white: 153 (9.7%)
+  helmet_yellow: 920 (58.6%)
+  no_hard_hat: 341 (21.7%)
+test集 (共1006个标注):
+  helmet_blue: 0 (0.0%)
+  helmet_white: 291 (28.9%)
+  helmet_yellow: 561 (55.8%)
+  no_hard_hat: 154 (15.3%)
+==================================================
+V2数据集标注分布
+==================================================
+train集 (共6868个标注):
+  helmet_blue: 2120 (30.9%)
+  helmet_white: 1718 (25.0%)
+  helmet_yellow: 1049 (15.3%)
+  no_hard_hat: 1981 (28.8%)
+valid集 (共1962个标注):
+  helmet_blue: 606 (30.9%)
+  helmet_white: 481 (24.5%)
+  helmet_yellow: 292 (14.9%)
+  no_hard_hat: 583 (29.7%)
+test集 (共982个标注):
+  helmet_blue: 304 (31.0%)
+  helmet_white: 261 (26.6%)
+  helmet_yellow: 140 (14.3%)
+  no_hard_hat: 277 (28.2%)
+PS D:\Users\13085\AppData\Local\Programs\Microsoft VS Code>

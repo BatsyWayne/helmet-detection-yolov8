@@ -1,0 +1,13 @@
+train: G:/projects/helmet_v2/train/images
+val: G:/projects/helmet_v2/valid/images
+test: G:/projects/helmet_v2/test/images
+
+nc: 4
+names: ['helmet_blue', 'helmet_white', 'helmet_yellow', 'no_hard_hat']
+
+roboflow:
+  workspace: helmetdetect-tkqnc
+  project: hard-helmet-detect-v4
+  version: 3
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/helmetdetect-tkqnc/hard-helmet-detect-v4/dataset/3
