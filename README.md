@@ -14,6 +14,7 @@
 - [性能基准测试](#性能基准测试)
 - [检测结果可视化](#检测结果可视化)
 - [项目结论](#项目结论)
+- [推理部署](#推理部署)
 - [文件结构](#文件结构)
 - [复现步骤](#复现步骤)
 - [参考](#参考)
@@ -264,6 +265,43 @@ CPU INT8动态量化的实际收益因此集中在模型存储和传输上（体
 
 ---
 
+## 推理部署
+
+基于 FastAPI + ONNX Runtime 将训练好的模型封装为 HTTP 推理服务，提供中文 Web 界面和 Docker 容器化部署方案。推理使用 `best.onnx`（FP32）而非 `.pt`，消除对 ultralytics 版本的依赖；推理在 CPU 上运行，对应工业边缘设备的实际部署场景。
+
+![Web检测界面](assets/demo_ui.png)
+
+### 本地启动
+
+```bash
+cd deploy
+pip install -r requirements.txt
+copy helmet_v2\runs\train1-2\weights\best.onnx deploy\
+uvicorn app:app --reload
+```
+
+访问 `http://localhost:8000` 打开检测界面，上传图片即可获得检测结果、置信度和标注图。`/docs` 为 Swagger API 文档。
+
+### Docker 部署
+
+```bash
+cd deploy
+docker build -t helmet-detect .
+docker run -p 8000:8000 helmet-detect
+```
+
+> Dockerfile 已提供但未在本地验证，build 流程基于标准 `python:3.11-slim` 镜像。
+
+### 接口说明
+
+| 路由 | 方法 | 说明 |
+|---|---|---|
+| `/` | GET | Web 检测界面 |
+| `/detect` | POST | 上传图片，返回检测结果 JSON + base64 标注图 |
+| `/health` | GET | 健康检查 |
+
+---
+
 ## 文件结构
 
 ```
@@ -289,6 +327,12 @@ G:/projects/
 ├── assets/
 │   ├── label_distribution.png     # V1 vs V2 标注分布对比
 │   └── detections/                # 检测结果可视化
+│
+├── deploy/                         # FastAPI推理服务
+│   ├── app.py                      # 服务主程序
+│   ├── index.html                  # Web检测界面
+│   ├── requirements.txt            # 服务依赖
+│   └── Dockerfile                  # 容器镜像定义
 │
 ├── resplit.py                      # 重新随机分配split
 ├── label_stats.py                  # 统计各split的标注分布

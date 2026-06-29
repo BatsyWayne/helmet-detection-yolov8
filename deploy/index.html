@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安全帽检测</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.14.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface-0: #f5f5f3;
+    --surface-1: #efefec;
+    --surface-2: #ffffff;
+    --text-primary: #1a1a18;
+    --text-secondary: #5a5a57;
+    --text-muted: #9a9a96;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --bg-accent: #e6f1fb;
+    --border-accent: #378add;
+    --fill-accent: #378add;
+    --text-danger: #a32d2d;
+    --radius: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #1c1c1a;
+      --surface-1: #252522;
+      --surface-2: #2e2e2b;
+      --text-primary: #f0f0ec;
+      --text-secondary: #a8a8a3;
+      --text-muted: #6a6a66;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.18);
+      --bg-accent: #0c2a44;
+      --border-accent: #378add;
+      --fill-accent: #5ca8f0;
+      --text-danger: #f09595;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .card {
+    background: var(--surface-2);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  #drop-zone {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  #drop-zone.hover {
+    background: var(--bg-accent);
+    border-color: var(--border-accent);
+  }
+
+  #drop-zone input { display: none; }
+
+  #drop-zone .icon {
+    font-size: 36px;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  #drop-zone .main-text {
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  #drop-zone .sub-text {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  #status {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    min-height: 20px;
+    padding: 0 2px;
+  }
+
+  #status.error { color: var(--text-danger); }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0.5px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-primary);
+    border-radius: var(--radius);
+    padding: 9px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.12s, transform 0.1s;
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  button:hover:not(:disabled) { background: var(--surface-1); }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .stat-card {
+    background: var(--surface-1);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+  }
+
+  .stat-card .val {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .stat-card .lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  #panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 520px) {
+    #panels { grid-template-columns: 1fr; }
+    #stats { grid-template-columns: 1fr 1fr; }
+    #stats .stat-card:last-child { grid-column: span 2; }
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #result-img {
+    max-width: 100%;
+    border-radius: 8px;
+    display: block;
+  }
+
+  .det-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .det-row:last-child { border-bottom: none; }
+
+  .det-num {
+    font-size: 12px;
+    color: var(--text-muted);
+    min-width: 18px;
+  }
+
+  .badge {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .badge-blue   { background: #B5D4F4; color: #0C447C; }
+  .badge-white  { background: var(--surface-1); color: var(--text-secondary); border: 0.5px solid var(--border-strong); }
+  .badge-yellow { background: #FAC775; color: #633806; }
+  .badge-red    { background: #F7C1C1; color: #791F1F; }
+
+  .conf-bar-bg {
+    flex: 1;
+    height: 5px;
+    background: var(--surface-1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .conf-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--fill-accent);
+    transition: width 0.4s ease;
+  }
+
+  .conf-val {
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-width: 42px;
+    text-align: right;
+  }
+
+  #no-det {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 16px 0;
+    text-align: center;
+  }
+
+  #output { display: none; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+
+  .preview-wrap {
+    margin-top: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-1);
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #preview-img {
+    max-width: 100%;
+    display: block;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1><i class="ti ti-shield-check" style="font-size:20px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>安全帽检测</h1>
+    <p>YOLOv8n · ONNX FP32 · CPU 推理 · 4类目标</p>
+  </div>
+
+  <div class="card">
+    <div id="drop-zone"
+         onclick="document.getElementById('file-input').click()"
+         ondragover="onDrag(event,true)"
+         ondragleave="onDrag(event,false)"
+         ondrop="onDrop(event)">
+      <input type="file" id="file-input" accept="image/jpeg,image/png" onchange="onFile(this.files[0])">
+      <i class="ti ti-photo-up icon" aria-hidden="true"></i>
+      <p class="main-text">点击或拖入图片</p>
+      <p class="sub-text">支持 JPG / PNG</p>
+    </div>
+    <p id="status"></p>
+
+    <div class="preview-wrap" id="preview-wrap" style="display:none">
+      <img id="preview-img" alt="待检测图片预览">
+    </div>
+
+    <button id="detect-btn" disabled onclick="detect()">
+      <i class="ti ti-scan" aria-hidden="true"></i> 开始检测
+    </button>
+  </div>
+
+  <div id="output">
+    <div id="stats">
+      <div class="stat-card">
+        <div class="val" id="det-count">0</div>
+        <div class="lbl">检测目标</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="inf-time">—</div>
+        <div class="lbl">推理耗时</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="max-conf">—</div>
+        <div class="lbl">最高置信度</div>
+      </div>
+    </div>
+
+    <div id="panels">
+      <div class="card" style="padding:1rem">
+        <p class="panel-title">
+          <i class="ti ti-photo" aria-hidden="true"></i> 标注结果
+        </p>
+        <img id="result-img" alt="标注后的检测结果图">
+      </div>
+
+      <div class="card" style="padding:1rem">
+        <p class="panel-title">
+          <i class="ti ti-list-details" aria-hidden="true"></i> 检测明细
+        </p>
+        <div id="det-list">
+          <p id="no-det">暂无检测结果</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = '';
+let currentFile = null;
+
+const BADGES = {
+  helmet_blue:   ['badge-blue',   '蓝色安全帽'],
+  helmet_white:  ['badge-white',  '白色安全帽'],
+  helmet_yellow: ['badge-yellow', '黄色安全帽'],
+  no_hard_hat:   ['badge-red',    '未佩戴安全帽'],
+};
+
+function setStatus(msg, isErr) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = isErr ? 'error' : '';
+}
+
+function onDrag(e, over) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.toggle('hover', over);
+}
+
+function onDrop(e) {
+  e.preventDefault();
+  onDrag(e, false);
+  const f = e.dataTransfer.files[0];
+  if (f) onFile(f);
+}
+
+function onFile(file) {
+  if (!file) return;
+  if (!['image/jpeg','image/png','image/jpg'].includes(file.type)) {
+    setStatus('仅支持 JPG / PNG 格式', true);
+    return;
+  }
+  currentFile = file;
+  document.getElementById('detect-btn').disabled = false;
+  setStatus('已选择：' + file.name + '（' + (file.size / 1024).toFixed(1) + ' KB）');
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('preview-img').src = e.target.result;
+    document.getElementById('preview-wrap').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+
+  document.getElementById('output').style.display = 'none';
+}
+
+async function detect() {
+  if (!currentFile) return;
+  const btn = document.getElementById('detect-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader-2" aria-hidden="true"></i> 检测中…';
+  setStatus('正在推理…');
+
+  const fd = new FormData();
+  fd.append('file', currentFile);
+
+  try {
+    const res = await fetch(API + '/detect', { method: 'POST', body: fd });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error('服务返回错误：' + res.status + ' ' + t);
+    }
+    const data = await res.json();
+    renderResult(data);
+    setStatus('检测完成');
+  } catch (e) {
+    setStatus(e.message + '（请确认服务已启动：uvicorn app:app）', true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-scan" aria-hidden="true"></i> 重新检测';
+  }
+}
+
+function renderResult(data) {
+  const dets = data.detections || [];
+
+  document.getElementById('det-count').textContent = dets.length;
+  document.getElementById('inf-time').textContent = data.inference_ms.toFixed(1) + ' ms';
+
+  const maxConf = dets.length ? Math.max(...dets.map(d => d.confidence)) : 0;
+  document.getElementById('max-conf').textContent = dets.length
+    ? (maxConf * 100).toFixed(1) + '%'
+    : '—';
+
+  if (data.annotated_image) {
+    document.getElementById('result-img').src = 'data:image/jpeg;base64,' + data.annotated_image;
+  }
+
+  const list = document.getElementById('det-list');
+  if (!dets.length) {
+    list.innerHTML = '<p id="no-det">未检测到目标</p>';
+  } else {
+    list.innerHTML = dets.map((d, i) => {
+      const [cls, label] = BADGES[d.class_name] || ['badge-white', d.class_name];
+      const pct = (d.confidence * 100).toFixed(1);
+      return `<div class="det-row">
+        <span class="det-num">#${i + 1}</span>
+        <span class="badge ${cls}">${label}</span>
+        <div class="conf-bar-bg">
+          <div class="conf-bar" style="width:${pct}%"></div>
+        </div>
+        <span class="conf-val">${pct}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('output').style.display = 'block';
+}
+</script>
+</body>
+</html>

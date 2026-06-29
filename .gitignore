@@ -14,6 +14,16 @@ helmet_v2/runs/train1-2/weights/
 helmet/runs/detect/
 helmet_v2/runs/detect/
 
+# 模型权重（体积大）
+*.pt
+*.engine
+deploy/best.onnx
+
+# deploy子目录排除项
+deploy/README.md
+deploy/__pycache__/
+
 # Python缓存
 __pycache__/
 *.pyc
+*.pyo
